@@ -1,0 +1,27 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Pijl from '../components/Pijl.astro';
+import { u } from '../lib/url';
+---
+<Basis titel="Bestellen" omschrijving="Bestellen kan binnenkort.">
+  <section class="wrap binnenkort">
+    <span class="label label--limoen">Binnenkort</span>
+    <h1 class="h2">Bestellen kan binnenkort.</h1>
+    <p class="lead">We zijn de laatste puntjes op de i aan het zetten. Wilt u nu al een uiting? Mail ons welke, dan helpen we u persoonlijk.</p>
+    <div class="knoppen">
+      <a class="knop knop--zwart" id="mail" href="mailto:info@duidelijkanders.nl?subject=Ik%20wil%20een%20uiting%20bestellen">Mail ons<span class="rond"><Pijl /></span></a>
+      <a class="knop knop--grijs" href={u('/collectie/')}>Terug naar de collectie</a>
+    </div>
+  </section>
+</Basis>
+<script>
+  // Zet de gekozen uiting alvast in het onderwerp van de mail.
+  const q = new URLSearchParams(location.search).get('uiting');
+  const a = document.getElementById('mail') as HTMLAnchorElement | null;
+  if (q && a) a.href = `mailto:info@duidelijkanders.nl?subject=${encodeURIComponent('Ik wil bestellen: ' + q.replace(/-/g, ' '))}`;
+</script>
+<style>
+  .binnenkort { padding-top: 120px; padding-bottom: 120px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; }
+  .binnenkort .lead { max-width: 38ch; }
+  .knoppen { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+</style>

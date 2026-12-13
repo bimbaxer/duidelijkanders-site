@@ -1,0 +1,166 @@
+---
+import Basis from '../../layouts/Basis.astro';
+import Mock from '../../components/Mock.astro';
+import Tegel from '../../components/Tegel.astro';
+import Pijl from '../../components/Pijl.astro';
+import Vink from '../../components/Vink.astro';
+import { uitingen, SECTOREN, PRIJS, telWoorden, type Uiting } from '../../data/uitingen';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return uitingen.map((x) => ({ params: { slug: x.slug }, props: { x } }));
+}
+const { x } = Astro.props as { x: Uiting };
+const sector = SECTOREN[x.sector];
+const meer = uitingen.filter((y) => y.sector === x.sector && y.slug !== x.slug).slice(0, 3);
+const formaten = x.soort === 'Poster' ? ['A3', 'A4', 'Online'] : x.soort === 'Flyer' ? ['A5', 'Online'] : ['A4', 'Word', 'Online'];
+const groot = x.soort === 'Flyer' ? 380 : 300;
+const woorden = telWoorden(x);
+const soortKlein = x.soort.toLowerCase();
+const blokken = x.soort === 'Brief'
+  ? [['Kop', [x.kop]], ['Aanhef', [x.aanhef!]], ['Het belangrijkste', [x.kern!]], ['Tussenkopjes', x.regels]]
+  : [['Kop', [x.kop]], [x.soort === 'Flyer' ? 'Stappen' : 'Lijstje', x.regels]];
+---
+<Basis titel={x.naam} actief="collectie" omschrijving={x.omschrijving}>
+  <div class="wrap">
+    <nav aria-label="Kruimelpad" class="kruimel"><a href={u('/collectie/')}>Collectie</a><span aria-hidden="true">/</span><a href={u(`/collectie/?sector=${x.sector}`)}>{sector}</a><span aria-hidden="true">/</span><span aria-current="page">{x.naam}</span></nav>
+  </div>
+
+  <section class="wrap boven">
+    <div class="voorbeeld">
+      <div class="weergaven" role="tablist" aria-label="Weergave">
+        <button role="tab" aria-selected="true" data-weergave="voorbeeld">Voorbeeld</button>
+        <button role="tab" aria-selected="false" data-weergave="logo">Met uw logo</button>
+      </div>
+      <div class="podium" data-paneel="voorbeeld"><Mock uiting={x} breedte={groot} /></div>
+      <div class="podium" data-paneel="logo" hidden><Mock uiting={x} breedte={groot} logo="Gemeente Duinwijk" /></div>
+    </div>
+
+    <div class="info">
+      <div class="labels"><span class="label">{sector}</span><span class="label">{x.soort}</span>{x.nieuw && <span class="label label--limoen">Nieuw</span>}</div>
+      <h1 class="h2">{x.naam}</h1>
+      <p class="lead">{x.omschrijving}</p>
+      <div class="formaten"><span class="klein">U krijgt hem in</span><div>{formaten.map((f) => <span class="label">{f}</span>)}</div></div>
+      <p class="prijs"><span class="bedrag">€{PRIJS.uiting}</span><span class="klein">excl. btw · eigen tekst + €{PRIJS.eigenTekst}</span></p>
+      <a class="knop knop--zwart" href={u(`/bestellen/?uiting=${x.slug}`)}>Kies deze {soortKlein}<span class="rond"><Pijl /></span></a>
+      {x.pakket && (
+        <a class="pakket-kaart" href={u(`/bestellen/?uiting=${x.slug}&pakket=ja`)}>
+          <span><strong>Liever het hele themapakket?</strong><br /><span class="klein">Poster, flyer en brief over dit thema. €{PRIJS.pakket}, u bespaart €{3 * PRIJS.uiting - PRIJS.pakket}.</span></span>
+          <span class="rond-klein"><Pijl /></span>
+        </a>
+      )}
+      <ul class="lijst-vink inbegrepen">
+        <li><Vink />Drukklare PDF in {formaten.filter((f) => f !== 'Online' && f !== 'Word').join(' en ')}</li>
+        <li><Vink />Versie voor uw website en sociale media</li>
+        <li><Vink />Tekst in duidelijke taal (taalniveau B1)</li>
+        <li><Vink />Binnen 5 werkdagen een proef, met één correctieronde</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sectie sectie--grijs">
+    <div class="wrap">
+      <div class="sectie-kop"><div><h2 class="h2">Wat kunt u aanpassen?</h2><p class="lead" style="margin-top:12px">Uw gegevens zitten er altijd in. De tekst aanpassen kan ook.</p></div></div>
+      <div class="drie">
+        <div class="kaart kaart--wit blok">
+          <span class="label">Inbegrepen</span>
+          <h3 class="h3">U vult in</h3>
+          <p class="klein">Bij het bestellen. Zit bij de prijs in.</p>
+          <ul class="lijst-vink"><li><Vink />Uw logo</li><li><Vink />Naam van uw organisatie</li><li><Vink />Telefoonnummer en website</li><li><Vink />Gegevens die bij deze {soortKlein} horen, zoals een datum of plek</li></ul>
+        </div>
+        <div class="kaart kaart--wit blok">
+          <span class="label label--limoen">+ €{PRIJS.eigenTekst}</span>
+          <h3 class="h3">U past aan</h3>
+          <p class="klein">Alleen als u dat wilt. Wij doen de taalcheck.</p>
+          <ul class="lijst-vink"><li><Vink />De kop</li><li><Vink />De korte uitleg</li><li><Vink />Het lijstje</li><li><Vink />De zin onderaan</li></ul>
+        </div>
+        <div class="kaart kaart--wit blok">
+          <span class="label label--zwart">Vast</span>
+          <h3 class="h3">Blijft altijd gelijk</h3>
+          <p class="klein">Zo blijft de {soortKlein} duidelijk.</p>
+          <ul class="lijst-vink"><li><Vink />De opmaak en de indeling</li><li><Vink />Het lettertype</li><li><Vink />De iconen</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap staat">
+      <div>
+        <h2 class="h2">Dit staat erop.</h2>
+        <p class="lead" style="margin-top:12px">Kort, duidelijk en krachtig. Zo leest iedereen het.</p>
+        <dl class="cijfers">
+          <div><dt>woorden</dt><dd>{woorden}</dd></div>
+          <div><dt>taalniveau: voor bijna iedereen te lezen</dt><dd>B1</dd></div>
+        </dl>
+      </div>
+      <div class="tekstblokken">
+        {blokken.map(([naam, regels]) => (
+          <div class="tekstblok"><span class="klein">{naam}</span>{(regels as string[]).map((r) => <p>{r}</p>)}</div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {meer.length > 0 && (
+    <section class="sectie" style="padding-top:0">
+      <div class="wrap">
+        <div class="sectie-kop"><h2 class="h2">Meer voor {sector.toLowerCase()}.</h2><a class="knop knop--grijs" href={u('/collectie/')}>Hele collectie <Pijl /></a></div>
+        <div class="tegels">{meer.map((y) => <Tegel uiting={y} />)}</div>
+      </div>
+    </section>
+  )}
+</Basis>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.voorbeeld').forEach((v) => {
+    const tabs = [...v.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      v.querySelectorAll<HTMLElement>('[data-paneel]').forEach((p) => (p.hidden = p.dataset.paneel !== tab.dataset.weergave));
+    }));
+  });
+</script>
+
+<style>
+  .kruimel { display: flex; gap: 10px; padding-top: 40px; font-size: 15px; color: var(--tekst2); flex-wrap: wrap; }
+  .kruimel a { color: var(--tekst2); }
+  .kruimel [aria-current] { color: var(--ink); font-weight: 700; }
+  .boven { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: start; padding-top: 28px; padding-bottom: 96px; }
+  .voorbeeld { position: relative; background: var(--tegel); border-radius: var(--r-xl); min-height: 620px; display: flex; align-items: center; justify-content: center; padding: 96px 24px 56px; }
+  .weergaven { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--wit); }
+  .weergaven button { border: 0; background: transparent; height: 40px; padding: 0 18px; border-radius: 999px; cursor: pointer; font-size: 15px; color: var(--tekst2); white-space: nowrap; }
+  .weergaven button[aria-selected="true"] { background: var(--ink); color: var(--wit); font-weight: 700; }
+  .info { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; position: sticky; top: 110px; }
+  .labels { display: flex; gap: 8px; flex-wrap: wrap; }
+  .formaten { display: flex; flex-direction: column; gap: 8px; }
+  .formaten div { display: flex; gap: 8px; }
+  .prijs { margin: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .bedrag { font-family: var(--kop); font-weight: 800; font-size: 48px; letter-spacing: -0.04em; line-height: 1; }
+  .pakket-kaart { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 22px; background: var(--tegel); text-decoration: none; }
+  .rond-klein { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--limoen); display: flex; align-items: center; justify-content: center; }
+  .inbegrepen { font-size: 17px; padding-top: 22px; border-top: 1px solid var(--lijn); width: 100%; }
+  .drie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .blok { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .blok p { margin: 0 0 10px; }
+  .blok .lijst-vink { font-size: 17px; }
+  .staat { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; align-items: start; }
+  .cijfers { display: flex; gap: 40px; margin: 40px 0 0; }
+  .cijfers div { display: flex; flex-direction: column-reverse; }
+  .cijfers dd { margin: 0; font-family: var(--kop); font-weight: 800; font-size: 56px; letter-spacing: -0.04em; line-height: 1; }
+  .cijfers dt { font-size: 15px; color: var(--tekst2); max-width: 18ch; margin-top: 6px; }
+  .tekstblokken { display: flex; flex-direction: column; gap: 12px; }
+  .tekstblok { background: var(--tegel); border-radius: 22px; padding: 20px 24px; }
+  .tekstblok p { margin: 4px 0 0; font-size: 20px; font-weight: 700; }
+  @media (max-width: 1000px) {
+    .boven, .staat { grid-template-columns: 1fr; gap: 32px; }
+    .info { position: static; }
+    .drie { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .voorbeeld { min-height: 0; border-radius: 28px; padding: 84px 16px 40px; }
+    .voorbeeld :global(.mock) { --w: 220px !important; }
+    .boven { padding-bottom: 56px; }
+  }
+  @media (max-width: 420px) { .voorbeeld :global(.mock) { --w: 190px !important; } }
+</style>

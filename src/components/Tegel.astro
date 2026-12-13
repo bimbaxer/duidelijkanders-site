@@ -1,0 +1,25 @@
+---
+import Mock from './Mock.astro';
+import { SECTOREN, type Uiting } from '../data/uitingen';
+import { u } from '../lib/url';
+interface Props { uiting: Uiting }
+const { uiting: x } = Astro.props;
+const breedte = x.soort === 'Flyer' ? 210 : 160;
+---
+<a class="tegel" href={u(`/uiting/${x.slug}/`)} data-sector={x.sector} data-soort={x.soort.toLowerCase()} data-pakket={x.pakket ? 'ja' : 'nee'}>
+  <span class="tegel-beeld">
+    <span class="tegel-labels">
+      <span>{x.nieuw && <span class="label label--limoen">Nieuw</span>}</span>
+      <span>{x.pakket && <span class="label label--zwart">+ pakket</span>}</span>
+    </span>
+    <Mock uiting={x} breedte={breedte} />
+  </span>
+  <span class="tegel-tekst">
+    <span class="tegel-naam">{x.naam}</span>
+    <span class="tegel-meta">{x.soort} · {SECTOREN[x.sector]}</span>
+  </span>
+</a>
+<style>
+  @media (max-width: 760px) { .tegel :global(.mock) { --w: 118px !important; } }
+  @media (max-width: 420px) { .tegel :global(.mock) { --w: 100px !important; } }
+</style>

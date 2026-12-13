@@ -1,0 +1,77 @@
+---
+import Basis from '../layouts/Basis.astro';
+import { PRIJS } from '../data/uitingen';
+const groepen: [string, [string, string][]][] = [
+  ['Bestellen', [
+    ['Hoe snel is mijn uiting klaar?', 'Binnen 5 werkdagen krijgt u een link naar de proef. Bent u akkoord? Dan kunt u de bestanden meteen downloaden.'],
+    ['Mijn thema zit er niet bij. Wat nu?', 'Stel het thema voor via info@duidelijkanders.nl. We breiden de collectie steeds uit, en uw vraag helpt ons kiezen.'],
+  ]],
+  ['Aanpassen', [
+    ['Kan ik de tekst aanpassen?', `Ja. Bij het bestellen ziet u de tekst van de uiting in blokken. Gegevens zoals een datum of plek vult u gratis in. Wilt u andere woorden? Dan kost dat €${PRIJS.eigenTekst} per uiting. Wij controleren of de tekst duidelijk blijft.`],
+    ['Kan ik de kleuren of de opmaak veranderen?', 'Uw logo komt er altijd in. De opmaak, het lettertype en de iconen blijven gelijk. Zo blijft elke uiting goed leesbaar.'],
+    ['Wat als de proef niet klopt?', 'Geef het door via de link bij de proef. Eén correctieronde zit bij de prijs in.'],
+  ]],
+  ['Betalen', [
+    ['Kan ik op factuur betalen?', 'Ja. Kies bij het betalen voor "Op factuur" en vul uw inkoopnummer in. U betaalt binnen 30 dagen.'],
+    ['Zijn de prijzen inclusief btw?', 'Nee. Alle prijzen op de site zijn exclusief btw.'],
+  ]],
+  ['Bestanden', [
+    ['Welke bestanden krijg ik?', 'Een drukklare PDF (poster in A3 en A4, flyer in A5, brief in A4) en een versie voor uw website en sociale media. Een brief krijgt u ook als Word-bestand.'],
+    ['Drukken jullie de uitingen ook?', 'Nee. U krijgt drukklare bestanden. Die kunt u laten drukken waar u wilt, of zelf printen.'],
+    ['Mag ik de uiting vaker gebruiken?', 'Ja. Binnen uw eigen organisatie mag u de uiting zo vaak gebruiken als u wilt.'],
+  ]],
+];
+---
+<Basis titel="Veelgestelde vragen" omschrijving="Antwoorden op vragen over bestellen, aanpassen, betalen en bestanden.">
+  <section class="wrap kop">
+    <h1 class="h1">Veelgestelde vragen</h1>
+    <p class="lead">Kort en duidelijk, net als onze uitingen.</p>
+  </section>
+  <section class="wrap groepen">
+    {groepen.map(([titel, vragen]) => (
+      <div class="groep">
+        <h2 class="h3">{titel}</h2>
+        <div class="vragen">
+          {vragen.map(([v, a]) => (
+            <details>
+              <summary><span>{v}</span><span class="plus" aria-hidden="true"></span></summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+  <section class="sectie">
+    <div class="wrap">
+      <div class="nog">
+        <div><h2 class="h3">Staat uw vraag er niet bij?</h2><p class="klein" style="margin:6px 0 0">Mail ons. We reageren binnen 2 werkdagen.</p></div>
+        <a class="knop knop--zwart" href="mailto:info@duidelijkanders.nl" style="padding-right:24px">info@duidelijkanders.nl</a>
+      </div>
+    </div>
+  </section>
+</Basis>
+<style>
+  .kop { padding-top: 80px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 16px; }
+  .groepen { display: flex; flex-direction: column; gap: 56px; max-width: 900px; }
+  .groep { display: grid; grid-template-columns: 200px 1fr; gap: 32px; }
+  .groep .h3 { padding-top: 22px; }
+  .vragen { display: flex; flex-direction: column; gap: 10px; }
+  details { background: var(--tegel); border-radius: 22px; }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 24px; font-weight: 700; font-size: 19px; }
+  summary::-webkit-details-marker { display: none; }
+  .plus { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--wit); position: relative; }
+  .plus::before, .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2.5px; background: var(--ink); border-radius: 2px; transform: translate(-50%, -50%); transition: transform .2s; }
+  .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+  details[open] .plus { background: var(--limoen); }
+  details[open] .plus::after { transform: translate(-50%, -50%) rotate(0deg); }
+  details p { margin: 0; padding: 0 24px 24px; color: var(--tekst2); font-size: 18px; max-width: 60ch; }
+  .nog { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 36px 40px; border-radius: var(--r-l); background: var(--tegel); max-width: 900px; }
+  @media (max-width: 760px) {
+    .kop { padding-top: 40px; padding-bottom: 32px; }
+    .groep { grid-template-columns: 1fr; gap: 12px; }
+    .groep .h3 { padding-top: 0; }
+    .nog { padding: 28px 24px; }
+    .nog .knop { font-size: 15px; }
+  }
+</style>

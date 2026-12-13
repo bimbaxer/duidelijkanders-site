@@ -1,0 +1,95 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Mock from '../components/Mock.astro';
+import Pijl from '../components/Pijl.astro';
+import { uitingen } from '../data/uitingen';
+import { u } from '../lib/url';
+const vind = (s: string) => uitingen.find((x) => x.slug === s)!;
+const waarden = [
+  ['Kort.', 'Alleen wat mensen echt moeten weten. De rest laten we weg.'],
+  ['Duidelijk.', 'Gewone woorden, korte zinnen en een rustige opmaak. Op taalniveau B1.'],
+  ['Krachtig.', 'Een uiting die opvalt en die mensen meteen in actie zet.'],
+];
+---
+<Basis titel="Over ons" omschrijving="Wie we zijn en hoe u ons bereikt.">
+  <section class="wrap kop">
+    <span class="label">Over ons</span>
+    <h1 class="h1">Duidelijk is niet saai. <span class="licht">Duidelijk is</span> <span class="markeer">anders</span>.</h1>
+    <p class="lead">We maken posters, flyers en brieven die iedereen in één keer begrijpt. Zonder moeilijke woorden, zonder volle pagina's.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="beeld" aria-hidden="true">
+      <div class="b1"><Mock uiting={vind('uw-afspraak')} breedte={190} /></div>
+      <div class="b2"><Mock uiting={vind('vrijwilliger-worden')} breedte={210} /></div>
+      <div class="b3"><Mock uiting={vind('afval-scheiden')} breedte={190} /></div>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap twee">
+      <h2 class="h2">We komen uit de wereld van drukwerk.</h2>
+      <p class="lead">We weten hoe een poster op afstand moet werken en hoe een brief op de deurmat overkomt. Die kennis stoppen we in elke uiting, zodat u er niet meer over na hoeft te denken.</p>
+    </div>
+  </section>
+
+  <section class="sectie sectie--grijs">
+    <div class="wrap">
+      <h2 class="h2 sectie-kop">Waar we voor staan.</h2>
+      <div class="waarden">
+        {waarden.map(([t, d], i) => (
+          <div class="kaart kaart--wit waarde">
+            <span class="nr">0{i + 1}</span>
+            <h3 class="h3">{t}</h3>
+            <p>{d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <div>
+          <span class="label label--limoen">Contact</span>
+          <h2 class="h2" style="margin-top:20px">Vraag? <span class="licht">Mail ons.</span></h2>
+          <p class="lead" style="margin-top:16px">We reageren binnen 2 werkdagen. Veel antwoorden staan al bij de veelgestelde vragen.</p>
+        </div>
+        <div class="contact-acties">
+          <a class="mail" href="mailto:info@duidelijkanders.nl"><span class="klein">E-mail</span><span class="mail-adres">info@duidelijkanders.nl</span></a>
+          <a class="knop knop--grijs" href={u('/vragen/')}>Veelgestelde vragen <Pijl /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Basis>
+<style>
+  .kop { padding-top: 80px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  .kop .h1 { max-width: 16ch; }
+  .kop .lead { max-width: 40ch; }
+  .beeld { position: relative; height: 460px; border-radius: var(--r-xl); background: var(--limoen); overflow: hidden; }
+  .beeld > div { position: absolute; top: 50%; }
+  .b1 { left: 14%; transform: translateY(-50%) rotate(-7deg); }
+  .b2 { left: 50%; transform: translate(-50%, -50%); }
+  .b3 { right: 14%; transform: translateY(-50%) rotate(7deg); }
+  .twee { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .waarden { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .waarde { display: flex; flex-direction: column; gap: 10px; }
+  .waarde p { margin: 0; color: var(--tekst2); font-size: 17px; }
+  .nr { font-family: var(--kop); font-weight: 800; font-size: 15px; color: var(--grijs-groot); margin-bottom: 24px; }
+  .contact { display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: end; background: var(--tegel); border-radius: var(--r-xl); padding: 64px; }
+  .contact-acties { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  .mail { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+  .mail-adres { font-family: var(--kop); font-weight: 700; font-size: clamp(22px, 2.6vw, 32px); letter-spacing: -0.03em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; word-break: break-all; }
+  @media (max-width: 1000px) {
+    .twee, .waarden, .contact { grid-template-columns: 1fr; }
+    .contact { padding: 36px 28px; align-items: start; }
+  }
+  @media (max-width: 760px) {
+    .kop { padding-top: 40px; }
+    .beeld { height: 300px; border-radius: 28px; }
+    .beeld :global(.mock) { --w: 120px !important; }
+    .b1 { left: 4%; } .b3 { right: 4%; }
+  }
+</style>

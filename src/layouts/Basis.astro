@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { u } from '../lib/url';
+interface Props { titel: string; omschrijving?: string; actief?: string }
+const { titel, omschrijving = 'Kant-en-klare posters, flyers en brieven in makkelijke taal. Voor gemeenten, zorg en welzijn.', actief } = Astro.props;
+const volledigeTitel = titel === 'Home' ? 'duidelijkanders – uitingen die iedereen meteen begrijpt' : `${titel} – duidelijkanders`;
+---
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Testversie: niet laten vinden door zoekmachines. Weghalen bij livegang. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{volledigeTitel}</title>
+    <meta name="description" content={omschrijving} />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#FFFFFF" />
+  </head>
+  <body>
+    <a class="skip" href="#inhoud">Naar de inhoud</a>
+    <Nav actief={actief} />
+    <main id="inhoud">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

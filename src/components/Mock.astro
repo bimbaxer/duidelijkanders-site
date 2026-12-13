@@ -1,0 +1,47 @@
+---
+// Een uiting als beeld: poster, flyer of brief.
+import Icoon from './Icoon.astro';
+import type { Uiting } from '../data/uitingen';
+interface Props { uiting: Uiting; breedte?: number; logo?: string }
+const { uiting: x, breedte = 170, logo } = Astro.props;
+const achter = x.achtergrond ?? 'limoen';
+const logoVak = logo ? `<span class="logo-vak" style="border-style:solid">${logo}</span>` : '<span class="logo-vak">Uw logo</span>';
+---
+{x.soort === 'Poster' && (
+  <div class="mock" style={`--w:${breedte}px`} aria-hidden="true">
+    <div class={`vel vel--${achter} poster`}>
+      <div class="poster-boven">
+        <Icoon naam={x.icoon ?? 'mensen'} class="poster-icoon" />
+        <span class="poster-kop">{x.kop}</span>
+        <span class="poster-regels">{x.regels.map((r) => <span>{r}</span>)}</span>
+      </div>
+      <div class="poster-onder"><Fragment set:html={logoVak} /><span>Vragen? Bel 14 020</span></div>
+    </div>
+  </div>
+)}
+{x.soort === 'Flyer' && (
+  <div class="mock" style={`--w:${breedte}px`} aria-hidden="true">
+    <div class="flyer">
+      <div class="vel vel--limoen flyer-voor">
+        <div><Icoon naam={x.icoon ?? 'mensen'} class="poster-icoon" /><span class="poster-kop" style="display:block">{x.kop}</span></div>
+        <Fragment set:html={logoVak} />
+      </div>
+      <div class="vel flyer-achter">
+        <strong>Zo werkt het</strong>
+        {x.regels.map((r, i) => <span class="stap"><i>{i + 1}</i>{r}</span>)}
+      </div>
+    </div>
+  </div>
+)}
+{x.soort === 'Brief' && (
+  <div class="mock" style={`--w:${breedte}px`} aria-hidden="true">
+    <div class="vel brief">
+      <div class="brief-top"><Fragment set:html={logoVak} /><span>12 januari 2027</span></div>
+      <span class="brief-kop">{x.kop}</span>
+      <span class="brief-aanhef">{x.aanhef}</span>
+      <span class="brief-kern">{x.kern}</span>
+      <span class="balken"><span class="balk" style="width:100%" /><span class="balk" style="width:92%" /><span class="balk" style="width:70%" /></span>
+      <span class="balken"><span class="balk" style="width:96%" /><span class="balk" style="width:58%" /></span>
+    </div>
+  </div>
+)}

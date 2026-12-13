@@ -1,0 +1,152 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Tegel from '../components/Tegel.astro';
+import Mock from '../components/Mock.astro';
+import Pijl from '../components/Pijl.astro';
+import { uitingen, SECTOREN, PRIJS } from '../data/uitingen';
+import { u } from '../lib/url';
+
+const tel = (f: (x: (typeof uitingen)[number]) => boolean) => uitingen.filter(f).length;
+const sectoren = [['alles', 'Alles', uitingen.length], ...Object.entries(SECTOREN).map(([k, v]) => [k, v, tel((x) => x.sector === k)])] as [string, string, number][];
+const soorten = [['alles', 'Alles', uitingen.length], ...['Poster', 'Flyer', 'Brief'].map((s) => [s.toLowerCase(), s, tel((x) => x.soort === s)])] as [string, string, number][];
+const pakketVoorbeeld = uitingen.find((x) => x.slug === 'afval-scheiden')!;
+---
+<Basis titel="Collectie" actief="collectie" omschrijving="Alle posters, flyers en brieven in makkelijke taal. Kies een uiting en wij maken hem van u.">
+  <section class="wrap kop">
+    <h1 class="h1">De collectie.</h1>
+    <p class="lead">{uitingen.length} uitingen in makkelijke taal. Kies er een, wij zetten uw logo en gegevens erin.</p>
+  </section>
+
+  <section class="wrap indeling">
+    <aside class="filters" aria-label="Filters">
+      <fieldset>
+        <legend>Sector</legend>
+        {sectoren.map(([k, t, n]) => (
+          <label class="filter"><input type="radio" name="sector" value={k} checked={k === 'alles'} /><span class="filter-tekst">{t}</span><span class="filter-n">{n}</span></label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Soort</legend>
+        {soorten.map(([k, t, n]) => (
+          <label class="filter"><input type="radio" name="soort" value={k} checked={k === 'alles'} /><span class="filter-tekst">{t}</span><span class="filter-n">{n}</span></label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Pakket</legend>
+        <label class="schakel"><input type="checkbox" name="pakket" /><span>Alleen pakketten</span><span class="schakel-knop" aria-hidden="true"></span></label>
+      </fieldset>
+    </aside>
+
+    <div>
+      <p class="telling" aria-live="polite"><strong id="aantal">{uitingen.length}</strong> uitingen</p>
+      <div class="tegels" id="tegels">{uitingen.map((x) => <Tegel uiting={x} />)}</div>
+      <p class="leeg" id="leeg" hidden>Geen uitingen met deze keuze. Probeer een ander filter.</p>
+    </div>
+  </section>
+
+  <section class="wrap" style="margin-top:96px">
+    <div class="pakket">
+      <div class="pakket-tekst">
+        <span class="label label--limoen">Themapakket</span>
+        <h2 class="h2">Poster, flyer en brief. <span class="licht">Eén thema.</span></h2>
+        <p class="lead">Drie uitingen die bij elkaar passen. €{PRIJS.pakket} per pakket: u bespaart €{3 * PRIJS.uiting - PRIJS.pakket}. Kijk naar het label <b>+ pakket</b>.</p>
+        <button class="knop knop--wit" type="button" id="toon-pakketten">Toon de pakketten <Pijl /></button>
+      </div>
+      <div class="pakket-beeld" aria-hidden="true"><Mock uiting={pakketVoorbeeld} breedte={200} /></div>
+    </div>
+  </section>
+
+  <section class="sectie">
+    <div class="wrap mist">
+      <h2 class="h2">Mist u een thema?</h2>
+      <p class="lead">Laat het ons weten. Uw vraag helpt ons kiezen wat we hierna maken.</p>
+      <a class="knop knop--zwart" href="mailto:info@duidelijkanders.nl?subject=Idee%20voor%20een%20thema">Stel een thema voor<span class="rond"><Pijl /></span></a>
+    </div>
+  </section>
+</Basis>
+
+<script>
+  const tegels = [...document.querySelectorAll<HTMLElement>('#tegels .tegel')];
+  const aantal = document.getElementById('aantal')!;
+  const leeg = document.getElementById('leeg')!;
+  const form = document.querySelector('.filters')!;
+  const waarde = (naam: string) => (form.querySelector<HTMLInputElement>(`input[name="${naam}"]:checked`)?.value ?? 'alles');
+  const pakket = form.querySelector<HTMLInputElement>('input[name="pakket"]')!;
+
+  function filter() {
+    const s = waarde('sector'), k = waarde('soort'), p = pakket.checked;
+    let n = 0;
+    for (const t of tegels) {
+      const zien = (s === 'alles' || t.dataset.sector === s) && (k === 'alles' || t.dataset.soort === k) && (!p || t.dataset.pakket === 'ja');
+      t.hidden = !zien;
+      if (zien) n++;
+    }
+    aantal.textContent = String(n);
+    leeg.hidden = n > 0;
+  }
+
+  // Filter uit het webadres, bijvoorbeeld ?sector=zorg of ?pakket=ja
+  const q = new URLSearchParams(location.search);
+  const qs = q.get('sector');
+  if (qs) { const el = form.querySelector<HTMLInputElement>(`input[name="sector"][value="${CSS.escape(qs)}"]`); if (el) el.checked = true; }
+  if (q.get('pakket') === 'ja') pakket.checked = true;
+
+  form.addEventListener('change', filter);
+  document.getElementById('toon-pakketten')?.addEventListener('click', () => {
+    pakket.checked = true; filter();
+    document.querySelector('.indeling')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  filter();
+</script>
+
+<style>
+  .kop { padding-top: 72px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 20px; }
+  .kop .lead { max-width: 40ch; }
+  .indeling { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .filters { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 28px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  legend { font-size: 14px; color: var(--tekst2); margin: 0 0 8px 14px; padding: 0; }
+  .filter { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-size: 18px; }
+  .filter input { position: absolute; opacity: 0; pointer-events: none; }
+  .filter-n { font-size: 14px; color: var(--tekst2); }
+  .filter:hover { background: var(--tegel); }
+  .filter:has(input:checked) { background: var(--tegel); font-weight: 700; }
+  .filter:has(input:checked) .filter-tekst::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--limoen); box-shadow: 0 0 0 1.5px var(--ink); vertical-align: middle; }
+  .filter:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .schakel { position: relative; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 14px; border-radius: 12px; cursor: pointer; font-size: 18px; }
+  .schakel input { position: absolute; opacity: 0; }
+  .schakel-knop { width: 44px; height: 26px; border-radius: 999px; background: #D3D5DB; position: relative; transition: background .15s; }
+  .schakel-knop::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--wit); transition: transform .15s, background .15s; }
+  .schakel:has(input:checked) { background: var(--tegel); font-weight: 700; }
+  .schakel:has(input:checked) .schakel-knop { background: var(--ink); }
+  .schakel:has(input:checked) .schakel-knop::after { transform: translateX(18px); background: var(--limoen); }
+  .schakel:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .telling { margin: 0 0 20px; font-size: 16px; color: var(--tekst2); }
+  .telling strong { color: var(--ink); }
+  .leeg { padding: 48px; border-radius: var(--r-l); background: var(--tegel); text-align: center; }
+  .tegels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .pakket { display: grid; grid-template-columns: 1.4fr 1fr; background: var(--ink); color: var(--wit); border-radius: var(--r-xl); overflow: hidden; }
+  .pakket-tekst { padding: 64px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+  .pakket .lead { color: var(--grijs-donker); max-width: 38ch; }
+  .pakket .lead b { color: var(--wit); }
+  .pakket-beeld { background: var(--limoen); display: flex; align-items: center; justify-content: center; min-height: 320px; }
+  .mist { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+
+  @media (max-width: 1000px) {
+    .indeling { grid-template-columns: 1fr; gap: 24px; }
+    .filters { position: static; flex-direction: column; gap: 12px; }
+    fieldset { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+    legend { margin-left: 0; }
+    .filter, .schakel { height: 42px; border-radius: 999px; background: var(--wit); box-shadow: inset 0 0 0 1.5px var(--lijn2); gap: 8px; font-size: 16px; }
+    .filter:has(input:checked) { background: var(--ink); color: var(--wit); box-shadow: none; }
+    .filter:has(input:checked) .filter-n { color: var(--grijs-donker); }
+    .filter:has(input:checked) .filter-tekst::before { display: none; }
+    .schakel:has(input:checked) { background: var(--tegel); }
+    .tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pakket { grid-template-columns: 1fr; }
+    .pakket-tekst { padding: 36px 28px; }
+    .pakket-beeld { min-height: 260px; }
+  }
+  @media (max-width: 760px) { .kop { padding-top: 40px; padding-bottom: 28px; } .pakket { border-radius: 28px; } }
+</style>

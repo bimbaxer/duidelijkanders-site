@@ -1,0 +1,6 @@
+---
+interface Props { donker?: boolean; grootte?: string; href?: string; class?: string }
+const { donker = false, grootte = '26px', href, class: cls = '' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+<Tag href={href} class:list={['logo', donker && 'logo--donker', cls]} style={`font-size:${grootte}`} aria-label={href ? 'duidelijkanders, naar de homepage' : undefined}><b>duidelijk</b><span>anders</span></Tag>

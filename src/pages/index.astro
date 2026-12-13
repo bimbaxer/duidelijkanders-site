@@ -1,0 +1,198 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Mock from '../components/Mock.astro';
+import Tegel from '../components/Tegel.astro';
+import Pijl from '../components/Pijl.astro';
+import Vink from '../components/Vink.astro';
+import { uitingen, SECTOREN, PRIJS, type Sector } from '../data/uitingen';
+import { u } from '../lib/url';
+
+const vind = (slug: string) => uitingen.find((x) => x.slug === slug)!;
+const uitgelicht = ['afval-scheiden', 'uw-afspraak', 'hulp-bij-geldzaken', 'het-taalcafe', 'de-griepprik', 'verhuizen-doorgeven'].map(vind);
+const perSector = (s: Sector) => uitingen.filter((x) => x.sector === s).length;
+const sectorBeeld: Record<Sector, string> = { overheid: 'afval-scheiden', zorg: 'uw-afspraak', welzijn: 'vrijwilliger-worden' };
+const stappen = [
+  ['Kies een uiting', 'Zoek in de collectie op thema of sector. U ziet meteen hoe het eruitziet.'],
+  ['Wij maken hem van u', 'We zetten uw logo en contactgegevens erin, en de gegevens die bij uw situatie horen.'],
+  ['Klaar om te drukken', 'Binnen 5 werkdagen krijgt u een drukklaar bestand. Ook geschikt voor uw website.'],
+];
+---
+<Basis titel="Home">
+  <!-- Hero -->
+  <section class="hero wrap">
+    <div class="hero-tekst">
+      <h1 class="h1">Uitingen <span class="licht">die iedereen</span> <span class="markeer">meteen begrijpt</span></h1>
+      <p class="lead">Kant-en-klare posters, flyers en brieven in makkelijke taal. Voor gemeenten, zorg en welzijn.</p>
+      <div class="knoppen">
+        <a class="knop knop--zwart" href={u('/collectie/')}>Bekijk de collectie<span class="rond"><Pijl /></span></a>
+        <a class="knop knop--grijs" href="#werkwijze">Zo werkt het</a>
+      </div>
+    </div>
+    <div class="hero-beeld" aria-hidden="true">
+      <div class="waaier w1"><Mock uiting={vind('uw-afspraak')} breedte={200} /></div>
+      <div class="waaier w2"><Mock uiting={vind('vrijwilliger-worden')} breedte={210} /></div>
+      <div class="waaier w3"><Mock uiting={vind('afval-scheiden')} breedte={240} /></div>
+    </div>
+  </section>
+
+  <!-- Uit de collectie -->
+  <section class="sectie">
+    <div class="wrap">
+      <div class="sectie-kop">
+        <h2 class="h2">Uit de collectie.</h2>
+        <a class="knop knop--grijs" href={u('/collectie/')}>Alle {uitingen.length} uitingen <Pijl /></a>
+      </div>
+      <div class="tegels">{uitgelicht.map((x) => <Tegel uiting={x} />)}</div>
+    </div>
+  </section>
+
+  <!-- Eén collectie -->
+  <section class="sectie sectie--grijs">
+    <div class="wrap">
+      <h2 class="h2 sectie-kop">Eén collectie<br /><span class="licht">voor elke organisatie.</span></h2>
+      <div class="sectoren">
+        {(Object.keys(SECTOREN) as Sector[]).map((s) => (
+          <a class="sector" href={u(`/collectie/?sector=${s}`)}>
+            <span class="sector-beeld"><Mock uiting={vind(sectorBeeld[s])} breedte={150} /></span>
+            <span class="sector-tekst"><span class="h3">{SECTOREN[s]}</span><span class="klein">{perSector(s)} uitingen</span></span>
+            <span class="sector-pijl"><Pijl /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Verhaal -->
+  <section class="sectie">
+    <div class="wrap verhaal">
+      <h2 class="h2">Een duidelijke brief maken kostte weken. <span class="licht">Nu kiest u er een.</span></h2>
+      <p class="lead">Elke organisatie heeft ze. Brieven die vragen oproepen. Folders die niemand leest. Wij hebben ze al duidelijk gemaakt.</p>
+    </div>
+  </section>
+
+  <!-- Zo werkt het -->
+  <section class="sectie sectie--grijs" id="werkwijze">
+    <div class="wrap">
+      <h2 class="h2 sectie-kop">Zo werkt het.</h2>
+      <ol class="stappen">
+        {stappen.map(([t, d], i) => (
+          <li class="kaart kaart--wit stap-kaart">
+            <span class="stap-nr">{i + 1}</span>
+            <h3 class="h3">{t}</h3>
+            <p class="klein">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Prijzen -->
+  <section class="sectie" id="prijzen">
+    <div class="wrap">
+      <div class="sectie-kop"><div><h2 class="h2">Eén prijs. <span class="licht">Geen verrassingen.</span></h2><p class="lead" style="margin-top:12px">U weet vooraf precies wat u krijgt.</p></div></div>
+      <div class="prijzen">
+        <div class="kaart prijs">
+          <p class="h3">Losse uiting</p>
+          <p class="klein">Eén poster, flyer of brief.</p>
+          <p class="bedrag">€{PRIJS.uiting}<span> per uiting, excl. btw</span></p>
+          <ul class="lijst-vink">
+            <li><Vink />Uw logo en contactgegevens erin</li>
+            <li><Vink />Tekst in makkelijke taal (taalniveau B1)</li>
+            <li><Vink />Drukklaar bestand en een versie voor online</li>
+          </ul>
+          <a class="knop knop--zwart" href={u('/collectie/')}>Kies een uiting<span class="rond"><Pijl /></span></a>
+        </div>
+        <div class="kaart kaart--zwart prijs">
+          <p class="h3">Themapakket <span class="label label--limoen">U bespaart €{3 * PRIJS.uiting - PRIJS.pakket}</span></p>
+          <p class="klein licht-op-zwart">Poster, flyer en brief over één thema.</p>
+          <p class="bedrag">€{PRIJS.pakket}<span> per pakket, excl. btw</span></p>
+          <ul class="lijst-vink">
+            <li><Vink />Alles van een losse uiting</li>
+            <li><Vink />Drie uitingen die bij elkaar passen</li>
+            <li><Vink />Eigen tekst? €{PRIJS.eigenTekst} per uiting die u aanpast</li>
+          </ul>
+          <a class="knop knop--wit" href={u('/collectie/?pakket=ja')}>Bekijk de pakketten <Pijl /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feit -->
+  <section class="wrap">
+    <figure class="feit">
+      <blockquote><p>1 op de 5 volwassenen in Nederland heeft moeite met lezen. Een duidelijke uiting helpt hen, en iedereen.</p></blockquote>
+      <figcaption>Bron: Stichting Lezen en Schrijven</figcaption>
+    </figure>
+  </section>
+
+  <!-- Afsluiter -->
+  <section class="sectie">
+    <div class="wrap afsluiter">
+      <h2 class="h2">Mist u een thema?</h2>
+      <p class="lead">Laat het ons weten. We breiden de collectie steeds uit, en uw vraag helpt ons kiezen.</p>
+      <div class="knoppen">
+        <a class="knop knop--grijs" href="mailto:info@duidelijkanders.nl?subject=Idee%20voor%20een%20thema">Mail ons</a>
+        <a class="knop knop--zwart" href={u('/collectie/')}>Bekijk de collectie<span class="rond"><Pijl /></span></a>
+      </div>
+    </div>
+  </section>
+</Basis>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; padding-top: 96px; padding-bottom: 72px; }
+  .hero-tekst { display: flex; flex-direction: column; gap: 28px; }
+  .hero .h1 { line-height: 1.04; }
+  .hero .lead { max-width: 30ch; }
+  .knoppen { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-beeld { position: relative; height: 520px; border-radius: var(--r-xl); background: var(--tegel); overflow: hidden; }
+  .waaier { position: absolute; }
+  .w1 { left: 8%; top: 18%; transform: rotate(-8deg); }
+  .w2 { right: 4%; top: 30%; transform: rotate(6deg); }
+  .w3 { left: 50%; top: 10%; transform: translateX(-50%); }
+
+  .sectoren { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sector { position: relative; display: flex; flex-direction: column; background: var(--wit); border-radius: var(--r-l); overflow: hidden; text-decoration: none; }
+  .sector-beeld { height: 280px; display: flex; align-items: center; justify-content: center; background: #E9EAED; }
+  .sector-tekst { display: flex; flex-direction: column; gap: 2px; padding: 24px 28px 28px; }
+  .sector-pijl { position: absolute; right: 24px; bottom: 28px; width: 48px; height: 48px; border-radius: 50%; background: var(--limoen); display: flex; align-items: center; justify-content: center; transition: transform .15s; }
+  .sector:hover .sector-pijl { transform: translateX(3px); }
+
+  .verhaal { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: end; }
+
+  .stappen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .stap-kaart { display: flex; flex-direction: column; gap: 12px; }
+  .stap-kaart p { margin: 0; font-size: 17px; line-height: 1.5; }
+  .stap-nr { width: 56px; height: 56px; border-radius: 50%; background: var(--limoen); font-family: var(--kop); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+
+  .prijzen { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .prijs { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+  .prijs p { margin: 0; }
+  .prijs .h3 { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .licht-op-zwart { color: var(--grijs-donker) !important; }
+  .bedrag { font-family: var(--kop); font-weight: 800; font-size: 64px; letter-spacing: -0.04em; line-height: 1; margin: 12px 0 8px !important; }
+  .bedrag span { font-family: var(--body); font-weight: 400; font-size: 16px; letter-spacing: 0; color: var(--tekst2); }
+  .kaart--zwart .bedrag span { color: var(--grijs-donker); }
+  .prijs .lijst-vink { margin-bottom: 16px; font-size: 17px; }
+
+  .feit { margin: 0; background: var(--limoen); border-radius: var(--r-xl); padding: 80px; }
+  .feit blockquote { margin: 0; }
+  .feit p { margin: 0; font-family: var(--kop); font-weight: 700; font-size: clamp(28px, 4vw, 48px); line-height: 1.1; letter-spacing: -0.035em; max-width: 24ch; }
+  .feit figcaption { margin-top: 24px; font-size: 15px; }
+
+  .afsluiter { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+  .afsluiter .lead { max-width: 36ch; }
+
+  @media (max-width: 1000px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; }
+    .hero-beeld { height: 420px; }
+    .sectoren, .stappen { grid-template-columns: 1fr; }
+    .verhaal, .prijzen { grid-template-columns: 1fr; gap: 20px; }
+  }
+  @media (max-width: 760px) {
+    .hero-beeld { height: 340px; border-radius: 28px; }
+    .hero-beeld :global(.mock) { --w: 150px !important; }
+    .feit { padding: 40px 28px; border-radius: 28px; }
+    .bedrag { font-size: 52px; }
+    .sector-beeld { height: 220px; }
+  }
+</style>

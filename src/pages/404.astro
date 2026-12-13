@@ -1,0 +1,12 @@
+---
+import Basis from '../layouts/Basis.astro';
+import Pijl from '../components/Pijl.astro';
+import { u } from '../lib/url';
+---
+<Basis titel="Pagina niet gevonden">
+  <section class="wrap" style="padding:120px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px">
+    <h1 class="h2">Deze pagina bestaat niet.</h1>
+    <p class="lead">Misschien is de link oud. Kijk in de collectie of ga naar de homepage.</p>
+    <a class="knop knop--zwart" href={u('/collectie/')}>Bekijk de collectie<span class="rond"><Pijl /></span></a>
+  </section>
+</Basis>

@@ -1,0 +1,15 @@
+{
+  "name": "duidelijkanders-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "astro": "^5.18.2"
+  }
+}
